@@ -99,7 +99,7 @@ io.on("connection", (socket) => {
 // Start server
 const PORT = 5001; 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log("Server running on o7 port", PORT);
+  console.log("Server running on bani port", PORT);
 });
 
 
