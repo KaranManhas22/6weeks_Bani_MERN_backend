@@ -1,27 +1,30 @@
-name: seedly-frontend
+name: Deploy Backend to EC2
 
 on:
   push:
     branches:
       - main
 
+concurrency:
+  group: backend-deploy
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: git library
-        uses: actions/checkout@v4
-      - name: connection
+      - name: Deploy to EC2 via SSH
         uses: appleboy/ssh-action@v1.2.0
-
         with:
-          host: ${{secrets.IP}}
-          username: ${{secrets.USERNAME}}
-          password: ${{secrets.PASSWORD}}
-
+          host: ${{ secrets.IP }}
+          username: ${{ secrets.USERNAME }}
+          password: ${{ secrets.PASSWORD }}
           script: |
-              cd /home/ubuntu/6weeks_Bani_MERN_backend
-              git pull origin main
-              sudo npm install
-              pm2 restart backend || pm2 start index.js --name "backend"
+            set -e
+            cd /home/ubuntu/6weeks_Bani_MERN_backend
+            git fetch origin main
+            git reset --hard origin/main
+            npm install
+            pm2 restart backend --update-env || pm2 start index.js --name "backend"
+            pm2 save
